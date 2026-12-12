@@ -1,0 +1,192 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------
+   TNT Mobile Detailing — design tokens
+   Palette lifted from the logo: TNT red, ink black outlines, chalk white
+   ------------------------------------------------------------------ */
+@theme {
+  --color-brand: #e1261c;
+  --color-brand-600: #c21b12;
+  --color-brand-400: #ff4b3e;
+
+  --color-ink-950: #09090a;
+  --color-ink-900: #101012;
+  --color-ink-850: #151518;
+  --color-ink-800: #1c1c20;
+  --color-ink-700: #2a2a2f;
+  --color-ink-600: #3a3a40;
+
+  --color-steel-500: #7c7c85;
+  --color-steel-400: #9d9da5;
+  --color-steel-300: #c3c3c9;
+  --color-chalk: #f4f4f2;
+  --color-chalk-200: #e7e7e3;
+
+  --font-display: var(--font-barlow-condensed), "Arial Narrow", sans-serif;
+  --font-sans: var(--font-barlow), system-ui, sans-serif;
+
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 5.5rem;
+    -webkit-tap-highlight-color: transparent;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+  body {
+    @apply bg-ink-950 font-sans text-chalk antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  ::selection {
+    @apply bg-brand text-white;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand-400);
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  /* Section eyebrow: a red speed slash followed by small caps */
+  .eyebrow {
+    @apply inline-flex items-center gap-3 font-display text-sm font-semibold tracking-[0.22em] text-brand-400 uppercase;
+  }
+  .eyebrow::before {
+    content: "";
+    @apply block h-[3px] w-8 -skew-x-[30deg] bg-brand;
+    box-shadow: 6px 6px 0 -1px rgb(225 38 28 / 0.45);
+  }
+
+  .display {
+    @apply font-display leading-[0.92] font-extrabold tracking-[-0.01em] uppercase;
+  }
+
+  /* Buttons: parallelogram background that echoes the logo's banner,
+     drawn on a pseudo-element so focus rings stay unclipped. */
+  .btn {
+    @apply relative isolate inline-flex items-center justify-center gap-2.5 px-7 py-3.5 font-display text-[1.05rem] font-bold tracking-[0.08em] whitespace-nowrap uppercase transition-[color,transform] duration-200 select-none;
+  }
+  .btn::before {
+    content: "";
+    @apply absolute inset-0 -z-10 -skew-x-[12deg] transition-colors duration-200;
+  }
+  .btn:active {
+    transform: translateY(1px);
+  }
+  .btn-primary {
+    @apply text-white;
+  }
+  .btn-primary::before {
+    @apply bg-brand;
+    box-shadow: 0 10px 30px -10px rgb(225 38 28 / 0.7);
+  }
+  .btn-primary:hover::before {
+    @apply bg-brand-600;
+  }
+  .btn-ghost {
+    @apply text-chalk;
+  }
+  .btn-ghost::before {
+    @apply border-2 border-chalk/35 bg-transparent;
+  }
+  .btn-ghost:hover::before {
+    @apply border-chalk bg-chalk/5;
+  }
+  .btn-dark {
+    @apply text-chalk;
+  }
+  .btn-dark::before {
+    @apply bg-ink-900;
+  }
+  .btn-dark:hover::before {
+    @apply bg-ink-700;
+  }
+
+  .link-arrow {
+    @apply inline-flex items-center gap-2 font-display text-sm font-bold tracking-[0.14em] text-chalk uppercase transition-colors hover:text-brand-400;
+  }
+
+  /* Speed lines used as decorative texture, from the logo banner */
+  .speed-lines {
+    background-image: repeating-linear-gradient(
+      -12deg,
+      transparent 0 22px,
+      rgb(255 255 255 / 0.035) 22px 23px
+    );
+  }
+
+  /* Form controls */
+  .field {
+    @apply block w-full rounded-none border-0 border-b-2 border-ink-600 bg-ink-850 px-4 py-3.5 text-base text-chalk placeholder:text-steel-500 transition-colors outline-none focus:border-brand focus:bg-ink-800;
+  }
+  .field[aria-invalid="true"] {
+    @apply border-brand-400;
+  }
+  select.field {
+    @apply cursor-pointer appearance-none pr-10;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1.5 6 6.5l5-5' stroke='%23c3c3c9' stroke-width='2'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 1rem center;
+  }
+  input[type="date"].field::-webkit-calendar-picker-indicator {
+    filter: invert(0.85);
+    cursor: pointer;
+  }
+  .label {
+    @apply mb-2 block font-display text-[0.8rem] font-semibold tracking-[0.16em] text-steel-300 uppercase;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Scroll reveal. Hidden state only applies once JS has marked the page,
+   so content is always visible without JavaScript.
+   ------------------------------------------------------------------ */
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-reveal] {
+    opacity: 0;
+    transform: translate3d(0, 28px, 0);
+    transition:
+      opacity 0.8s var(--ease-out-quart),
+      transform 0.8s var(--ease-out-quart);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+  .js [data-reveal="fade"] {
+    transform: none;
+  }
+  .js [data-reveal].is-visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  .hero-in {
+    animation: hero-in 1s var(--ease-out-quart) both;
+    animation-delay: var(--d, 0ms);
+  }
+  .hero-zoom {
+    animation: hero-zoom 2.4s var(--ease-out-quart) both;
+  }
+}
+
+@keyframes hero-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes hero-zoom {
+  from {
+    transform: scale(1.08);
+  }
+  to {
+    transform: scale(1);
+  }
+}
